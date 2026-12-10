@@ -1,0 +1,19 @@
+# 运行时数据（SQLite、签名密钥、留言导出），不入库
+data/
+exports/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 环境与本地配置
+.env
+.env.*
+*.log
+
+# 系统
+.DS_Store
+Thumbs.db

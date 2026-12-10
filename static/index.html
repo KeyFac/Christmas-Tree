@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>圣诞祝福树</title>
+<meta name="description" content="领取一棵自己的圣诞树，把祝福挂在朋友的树上；每一份心意，只有你和他能看见。">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<div class="sky" aria-hidden="true">
+  <div class="glow glow--cool"></div>
+  <div class="glow glow--teal"></div>
+  <div class="glow glow--warm"></div>
+  <div id="stars"></div>
+</div>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<div class="topbar">
+  <div class="account" id="accountChip" hidden>
+    <span class="avatar" id="accountAvatar" aria-hidden="true"></span>
+    <span class="account-name" id="accountName"></span>
+    <button class="mini-link" id="codeBtn" type="button">找回码</button>
+    <button class="mini-link" id="logoutBtn" type="button">退出</button>
+  </div>
+  <div class="topbar-right">
+    <button class="mini-link login-chip" id="loginChip" type="button" hidden>领取一棵树</button>
+    <button class="sound" id="soundBtn" type="button" aria-pressed="true" aria-label="关闭音效" title="音效">
+      <span class="sound-icon" aria-hidden="true">♪</span>
+    </button>
+  </div>
+</div>
+
+<main class="scene">
+
+  <section class="boot" id="bootView" aria-live="polite">
+    <div class="boot-ring" aria-hidden="true"></div>
+    <p>正在点亮灯串…</p>
+  </section>
+
+  <!-- 欢迎 / 领取自己的树 -->
+  <section class="welcome" id="welcomeView" hidden>
+    <div class="welcome-mark" aria-hidden="true">✦</div>
+    <p class="eyebrow"><i>✦</i>Merry Christmas<i>✦</i></p>
+    <h1 class="title">领取一棵<br>属于你的圣诞树</h1>
+    <p class="lede">不用登录，领一棵专属的小树。<br>把它发给朋友，他们写下的每一句，只有你和他能看见。</p>
+    <div class="welcome-actions" id="welcomeActions"></div>
+    <p class="welcome-note" id="welcomeNote"></p>
+    <button class="btn-recover" id="recoverOpen" type="button">
+      <span class="btn-recover-icon" aria-hidden="true">⟳</span>换设备了？用找回码找回我的树
+    </button>
+    <ul class="welcome-points">
+      <li><b>你的树</b> · 树上的全部祝福，只有树主能看见</li>
+      <li><b>封印</b> · 默认封存到圣诞夜，那晚零点才打开</li>
+      <li><b>留言</b> · 普通浏览器也能为朋友写祝福</li>
+    </ul>
+    <div class="join">
+      <label for="joinInput">收到朋友的圣诞树链接？</label>
+      <div class="join-row">
+        <input class="input" id="joinInput" type="text" placeholder="粘贴链接或树号" autocomplete="off">
+        <button class="btn-ghost" id="joinBtn" type="button">打开</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 树 -->
+  <section class="tree-page" id="treeView" hidden>
+    <header class="masthead">
+      <p class="eyebrow"><i>✦</i>Merry Christmas<i>✦</i></p>
+      <h1 class="title" id="treeTitle">把心愿挂上树梢</h1>
+      <p class="lede" id="treeLede">写下祝福，它会变成树上的一点光。</p>
+      <p class="tally"><span id="tallyText">已收到 <b>0</b> 份祝福</span></p>
+      <p class="privacy-note" id="privacyNote"></p>
+    </header>
+
+    <div class="tree-wrap" id="stage">
+      <div class="aura" aria-hidden="true"></div>
+
+      <svg class="tree" viewBox="0 0 1000 1200" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <linearGradient id="leafGrad" x1=".18" y1="0" x2=".82" y2="1">
+            <stop offset="0" stop-color="#265c47"/>
+            <stop offset=".42" stop-color="#143a2b"/>
+            <stop offset="1" stop-color="#071a12"/>
+          </linearGradient>
+          <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#241610"/>
+            <stop offset=".45" stop-color="#4a2f1e"/>
+            <stop offset="1" stop-color="#160d08"/>
+          </linearGradient>
+          <radialGradient id="groundGrad">
+            <stop offset="0" stop-color="#e6eef7" stop-opacity=".55"/>
+            <stop offset=".5" stop-color="#a7bccf" stop-opacity=".2"/>
+            <stop offset="1" stop-color="#a7bccf" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="auraGrad">
+            <stop offset="0" stop-color="#ffb45e" stop-opacity=".34"/>
+            <stop offset=".55" stop-color="#ff8a3c" stop-opacity=".1"/>
+            <stop offset="1" stop-color="#ff8a3c" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="starGrad">
+            <stop offset="0" stop-color="#fffdf4"/>
+            <stop offset=".45" stop-color="#ffe9b4"/>
+            <stop offset="1" stop-color="#e8b45c"/>
+          </radialGradient>
+          <filter id="glowBlur" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="30"/>
+          </filter>
+          <filter id="starBlur" x="-150%" y="-150%" width="400%" height="400%">
+            <feGaussianBlur stdDeviation="16"/>
+          </filter>
+        </defs>
+
+        <ellipse cx="500" cy="690" rx="430" ry="520" fill="url(#auraGrad)" filter="url(#glowBlur)" opacity=".6"/>
+
+        <rect x="466" y="1016" width="68" height="128" rx="9" fill="url(#trunkGrad)"/>
+        <g id="tiers"></g>
+
+        <ellipse cx="500" cy="1094" rx="470" ry="56" fill="url(#groundGrad)"/>
+
+        <g transform="translate(500,84)">
+          <g class="topstar">
+            <circle r="60" fill="#ffcf87" opacity=".4" filter="url(#starBlur)"/>
+            <g class="star-rays" stroke="#ffdca0" stroke-linecap="round" opacity=".55">
+              <line x1="0" y1="-62" x2="0" y2="-80" stroke-width="2"/>
+              <line x1="0" y1="62" x2="0" y2="94" stroke-width="1.4" opacity=".7"/>
+              <line x1="-60" y1="0" x2="-98" y2="0" stroke-width="1.4" opacity=".7"/>
+              <line x1="60" y1="0" x2="98" y2="0" stroke-width="1.4" opacity=".7"/>
+              <line x1="-44" y1="-44" x2="-68" y2="-68" stroke-width="1" opacity=".45"/>
+              <line x1="44" y1="-44" x2="68" y2="-68" stroke-width="1" opacity=".45"/>
+              <line x1="-38" y1="38" x2="-56" y2="56" stroke-width="1" opacity=".35"/>
+              <line x1="38" y1="38" x2="56" y2="56" stroke-width="1" opacity=".35"/>
+            </g>
+            <path fill="url(#starGrad)" stroke="#ffe2a8" stroke-width="1.5" stroke-linejoin="round"
+              d="M0 -52 L12.34 -16.99 L49.45 -16.07 L19.97 6.49 L30.56 42.07 L0 21 L-30.56 42.07 L-19.97 6.49 L-49.45 -16.07 L-12.34 -16.99 Z"/>
+          </g>
+        </g>
+      </svg>
+
+      <div class="lights" id="lights" aria-hidden="true"></div>
+      <div class="ornaments" id="ornaments"></div>
+    </div>
+
+    <footer class="dock">
+      <div class="dock-actions">
+        <button class="btn-primary" id="openForm" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4L7.5 16.8l.9-5L4.8 8.3l5-.7z"/>
+          </svg>挂上我的祝福
+        </button>
+        <button class="share-btn" id="shareBtn" type="button" hidden>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1L11.5 4.4"/>
+            <path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.5-1.5"/>
+          </svg>邀请朋友
+        </button>
+      </div>
+      <p class="hint" id="dockHint">点击树上的挂饰，读懂藏在里面的心意</p>
+    </footer>
+  </section>
+
+  <!-- 出错 -->
+  <section class="error-view" id="errorView" hidden>
+    <div class="error-mark" aria-hidden="true">✦</div>
+    <h1 class="title" id="errorTitle">这棵树不见了</h1>
+    <p class="lede" id="errorText">链接可能已经失效。</p>
+    <a class="btn-primary" href="/">回到首页</a>
+  </section>
+
+</main>
+
+<!-- 读祝福 -->
+<div class="overlay" id="readOverlay" hidden>
+  <div class="overlay-bg" data-close></div>
+  <div class="tag" id="tagCard" role="dialog" aria-modal="true" aria-labelledby="tagName">
+    <div class="tag-seal" aria-hidden="true">✦</div>
+    <button class="card-close" type="button" data-close aria-label="关闭">✕</button>
+    <span class="tag-quote" aria-hidden="true">「</span>
+    <p class="tag-text" id="tagText"></p>
+    <div class="tag-sealed" id="tagSealed" hidden>
+      <div class="lock-ring" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <rect x="4.5" y="10.5" width="15" height="10" rx="2.6" fill="currentColor" fill-opacity=".18"/>
+          <path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/>
+          <circle cx="12" cy="15.4" r="1.4" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <p class="sealed-title" id="sealedTitle">这份祝福被雪封住了</p>
+      <p class="sealed-count" id="sealedCount"></p>
+      <p class="sealed-hint">12 月 25 日零点，它会自己打开</p>
+    </div>
+    <div class="tag-badges" id="tagBadges"></div>
+    <div class="tag-meta">
+      <span class="tag-name" id="tagName"></span>
+      <span class="tag-date" id="tagDate"></span>
+    </div>
+  </div>
+</div>
+
+<!-- 写祝福 -->
+<div class="overlay" id="formOverlay" hidden>
+  <div class="overlay-bg" data-close></div>
+  <div class="form" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <button class="card-close card-close--dark" type="button" data-close aria-label="关闭">✕</button>
+    <h2 id="formTitle">写一份祝福</h2>
+    <p class="form-sub" id="formSub">它会变成树上的一个挂饰</p>
+
+    <div class="field">
+      <label for="wishName">署名 <span class="opt">选填</span></label>
+      <input class="input" id="wishName" type="text" maxlength="16" placeholder="匿名" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label for="wishText">祝福</label>
+      <div class="ta-wrap">
+        <textarea class="input" id="wishText" maxlength="80" placeholder="愿你……"></textarea>
+        <span class="counter" id="counter">0 / 80</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>挑一个挂饰</label>
+      <div class="swatches" id="swatches" role="group" aria-label="挂饰颜色">
+        <button class="swatch" type="button" data-color="ruby" aria-label="红宝石" aria-pressed="false" style="--c1:#ff9aa4;--c2:#c8324a;--c3:#7a1024;--glow:rgba(255,90,110,.6)"></button>
+        <button class="swatch" type="button" data-color="gold" aria-label="金色" aria-pressed="true" style="--c1:#ffe9b0;--c2:#e2b25c;--c3:#8a5f1e;--glow:rgba(255,200,110,.55)"></button>
+        <button class="swatch" type="button" data-color="emerald" aria-label="祖母绿" aria-pressed="false" style="--c1:#a8f0cf;--c2:#2f9c74;--c3:#0c4a37;--glow:rgba(80,220,160,.5)"></button>
+        <button class="swatch" type="button" data-color="ivory" aria-label="珍珠白" aria-pressed="false" style="--c1:#ffffff;--c2:#e8dcc8;--c3:#9c8b70;--glow:rgba(255,245,220,.6)"></button>
+        <button class="swatch" type="button" data-color="cobalt" aria-label="钴蓝" aria-pressed="false" style="--c1:#a9c7ff;--c2:#3f6fd0;--c3:#16306e;--glow:rgba(90,140,255,.55)"></button>
+      </div>
+    </div>
+
+    <label class="switch-row" for="wishSeal">
+      <input type="checkbox" id="wishSeal" class="sr-only" checked>
+      <span class="switch" aria-hidden="true"></span>
+      <span class="switch-text">
+        <strong>封印到圣诞夜</strong>
+        <span>先挂在树上，12 月 25 日零点才对树主打开；你自己随时可以回看。</span>
+      </span>
+    </label>
+
+    <p class="form-error" id="formError" hidden></p>
+
+    <div class="actions">
+      <button class="btn-primary btn-block" id="submitWish" type="button">挂上圣诞树</button>
+    </div>
+  </div>
+</div>
+
+<!-- 领取圣诞树（匿名身份） -->
+<div class="overlay" id="devOverlay" hidden>
+  <div class="overlay-bg" data-close></div>
+  <div class="form form--small" role="dialog" aria-modal="true" aria-labelledby="devTitle">
+    <button class="card-close card-close--dark" type="button" data-close aria-label="关闭">✕</button>
+    <h2 id="devTitle">领取你的圣诞树</h2>
+    <p class="form-sub">不用注册，身份保存在这台浏览器里</p>
+    <div class="field">
+      <label for="devName">怎么称呼你</label>
+      <input class="input" id="devName" type="text" maxlength="16" placeholder="比如：小鹿" autocomplete="off">
+    </div>
+    <p class="form-error" id="devError" hidden></p>
+    <div class="actions">
+      <button class="btn-primary btn-block" id="devSubmit" type="button">领取我的树</button>
+    </div>
+    <p class="form-foot">换设备或清除浏览器数据后，需要重新领取一棵</p>
+  </div>
+</div>
+
+<!-- 找回码：领取后保存 / 树主查看 -->
+<div class="overlay" id="codeOverlay" hidden>
+  <div class="overlay-bg" data-close></div>
+  <div class="form form--small" role="dialog" aria-modal="true" aria-labelledby="codeTitle">
+    <button class="card-close card-close--dark" type="button" data-close aria-label="关闭">✕</button>
+    <h2 id="codeTitle">保存你的找回码</h2>
+    <p class="form-sub" id="codeSub">换设备或清除浏览器数据后，用它找回这棵树</p>
+    <div class="field">
+      <label for="codeInput">找回码</label>
+      <input class="input code" id="codeInput" type="text" readonly autocomplete="off" spellcheck="false">
+    </div>
+    <div class="qr-wrap">
+      <div class="qr" id="qrBox" aria-label="找回码二维码"></div>
+      <p class="qr-hint" id="qrHint">用手机扫一扫，直接进入我的圣诞树</p>
+    </div>
+    <div class="actions actions--stack">
+      <button class="btn-primary btn-block" id="codeCopy" type="button">复制找回码</button>
+      <button class="btn-ghost btn-block" id="codeDone" type="button">进入我的圣诞树</button>
+    </div>
+    <p class="form-foot">把它存到备忘录或发给未来的自己；丢了就找不回来了</p>
+  </div>
+</div>
+
+<!-- 用找回码找回 -->
+<div class="overlay" id="recoverOverlay" hidden>
+  <div class="overlay-bg" data-close></div>
+  <div class="form form--small" role="dialog" aria-modal="true" aria-labelledby="recoverTitle">
+    <button class="card-close card-close--dark" type="button" data-close aria-label="关闭">✕</button>
+    <h2 id="recoverTitle">用找回码找回我的树</h2>
+    <p class="form-sub">输入领取时保存的找回码，换设备也能回到同一棵树</p>
+    <div class="field">
+      <label for="recoverInput">找回码</label>
+      <input class="input code" id="recoverInput" type="text" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
+      <button class="mini-link scan-link" id="scanBtn" type="button">用相机扫一扫</button>
+    </div>
+    <p class="form-error" id="recoverError" hidden></p>
+    <div class="actions">
+      <button class="btn-primary btn-block" id="recoverSubmit" type="button">找回我的树</button>
+    </div>
+  </div>
+</div>
+
+<!-- 相机扫码 -->
+<div class="overlay" id="scanOverlay" hidden>
+  <div class="overlay-bg" data-close></div>
+  <div class="form form--small" role="dialog" aria-modal="true" aria-labelledby="scanTitle">
+    <button class="card-close card-close--dark" type="button" data-close aria-label="关闭">✕</button>
+    <h2 id="scanTitle">扫一扫找回码</h2>
+    <p class="form-sub">把二维码放进框里，对上了就自动填好</p>
+    <div class="scan-frame">
+      <video id="scanVideo" playsinline muted autoplay></video>
+      <span class="scan-corner scan-corner--tl"></span>
+      <span class="scan-corner scan-corner--tr"></span>
+      <span class="scan-corner scan-corner--bl"></span>
+      <span class="scan-corner scan-corner--br"></span>
+    </div>
+    <p class="qr-hint scan-hint" id="scanHint">正在打开相机…</p>
+  </div>
+</div>
+
+<!-- 邀请朋友 -->
+<div class="overlay" id="shareOverlay" hidden>
+  <div class="overlay-bg" data-close></div>
+  <div class="form form--share" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <button class="card-close card-close--dark" type="button" data-close aria-label="关闭">✕</button>
+    <h2 id="shareTitle">把这棵树送给朋友</h2>
+    <p class="form-sub">朋友扫一扫，就能在你的树上留下祝福</p>
+    <div class="poster-box" id="posterBox">
+      <img class="poster-img" id="posterImg" alt="写有二维码的圣诞树分享海报" hidden>
+      <div class="poster-loading" id="posterLoading">
+        <span class="poster-spark" aria-hidden="true">✦</span>
+        <span>正在铺开信纸…</span>
+      </div>
+    </div>
+    <div class="actions share-actions">
+      <button class="btn-primary btn-block" id="savePoster" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M5 17v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2"/>
+        </svg>保存图片
+      </button>
+      <button class="btn-ghost btn-block" id="shareCopy" type="button">复制邀请链接</button>
+    </div>
+    <p class="form-foot" id="shareFoot">图片会保存到你的下载文件夹 · 也可以复制链接</p>
+    <input class="sr-only" id="shareInput" type="text" readonly tabindex="-1" aria-hidden="true">
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/qrcode.js" defer></script>
+<script src="/app.js" defer></script>
+</body>
+</html>
