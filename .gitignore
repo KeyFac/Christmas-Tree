@@ -14,6 +14,9 @@ venv/
 .env.*
 *.log
 
+# Claude Code 本地配置（含本机路径、权限等）
+.claude/
+
 # 系统
 .DS_Store
 Thumbs.db
