@@ -85,7 +85,7 @@ python server.py
 
 1. **已认证的微信服务号**（订阅号没有网页授权接口；开发阶段可用[公众平台测试号](https://mp.weixin.qq.com/debug/cgi-bin/sandbox?t=sandbox/login)）
 2. 公众号后台 → 设置与开发 → 公众号设置 → **网页授权域名**：填写你的域名（不带路径，需要能通过微信校验文件）
-3. **HTTPS** 域名（微信要求；可以用 Nginx / Caddy 反向代理到本服务）
+3. **HTTPS** 域名（微信要求）
 4. AppID 与 AppSecret
 
 然后这样启动：
@@ -127,8 +127,8 @@ python server.py
 | `DB_PATH` | SQLite 路径，默认 `data/app.db` |
 | `DEV_LOGIN=1` | 配置微信后仍保留匿名领取入口（仅本机调试） |
 
-> 部署到公网时请务必保持 `HOST=127.0.0.1`，由 Nginx/Caddy 做 HTTPS 反向代理；
-> 若要直接对公网监听，也请确保 `DEV_LOGIN` 未开启、`data/` 目录不可被公开访问。
+> 部署到公网时请务必保持 `HOST=127.0.0.1`，并确保 `DEV_LOGIN` 未开启、
+> `data/` 目录不可被公开访问。
 
 ---
 
