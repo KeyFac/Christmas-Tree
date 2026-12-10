@@ -6,7 +6,7 @@
 - 后端：Python 标准库（`http.server` + `sqlite3`），无第三方依赖
 - 前端：原生 HTML / CSS / JS，无构建步骤（二维码用内置的 MIT 协议库 `qrcode-generator` 在本地生成；相机扫码用内置的 Apache-2.0 库 `jsQR`，都是按需加载，不访问外部服务）
 - 身份：默认匿名领取（不用注册、不用微信）；配置公众号后也可以走微信网页授权
-- 线上部署（Windows + Azure 反代）：见 [DEPLOY.md](DEPLOY.md)
+- 线上部署：见 [DEPLOY.md](DEPLOY.md)
 
 ---
 
