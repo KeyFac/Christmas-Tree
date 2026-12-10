@@ -20,17 +20,13 @@ SQLite: C:\apps\ChristmasTree\data\app.db
 | 日志 | `C:\apps\ChristmasTree\logs\server.log` |
 | 数据 | `data\app.db`（SQLite）、`data\secret`（会话与找回码的签名密钥） |
 
-`run.cmd` 里设置两个环境变量：
+`run.cmd` 里设置环境变量：
 
 ```bat
-set TRUST_PROXY=1
 set BASE_URL=https://你的域名
 ```
 
 - `BASE_URL`：固定对外地址，分享链接、找回二维码都用它。
-- `TRUST_PROXY=1`：当程序前面有同机的反向代理时，按它传来的 `X-Forwarded-For`
-  取访客真实 IP；没有反向代理就不要设置。否则所有访客都会被当成 127.0.0.1，
-  限流会串在一起，本机调试接口也会被外人当成本机。
 
 常用操作：
 
